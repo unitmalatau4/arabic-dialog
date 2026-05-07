@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ru" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="В магазине продуктов">
+<meta name="theme-color" content="#f8f5ef">
+<title>Арабский — В магазине продуктов</title>
+<style>
+:root{--bg:#f8f5ef;--card:#fff;--border:#e2ddd4;--text:#1a1714;--muted:#7a7268;--hint:#b0a99e;--seller:#0a5c42;--seller-bg:#e8f5ef;--student:#1a4a8a;--student-bg:#e8eef8;--accent:#c4783a;--success:#0a5c42;--success-bg:#e8f5ef;--danger:#8b2020;--danger-bg:#fde8e8;--chip-bg:#f0ece5;--chip-text:#5a5248;--r:14px;--rs:8px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;line-height:1.5;min-height:100vh}
+.hdr{background:var(--card);border-bottom:1px solid var(--border);padding:14px 16px 0;position:sticky;top:0;z-index:100}
+.hdr-title{font-size:12px;font-weight:500;color:var(--muted);margin-bottom:10px;letter-spacing:.05em;text-transform:uppercase}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:10px 16px;font-size:14px;color:var(--muted);background:transparent;border:none;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;margin-bottom:-1px;font-family:inherit}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:500}
+.cnt{padding:16px;max-width:600px;margin:0 auto}
+.sec{display:none}.sec.on{display:block}
+
+/* dialog */
+.line{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.badge{display:inline-block;font-size:11px;font-weight:500;padding:2px 9px;border-radius:20px;margin-bottom:8px}
+.badge.s{background:var(--seller-bg);color:var(--seller)}
+.badge.w{background:var(--student-bg);color:var(--student)}
+.ar{font-size:20px;direction:rtl;text-align:right;line-height:1.9;color:var(--text);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.chip{font-size:12px;padding:3px 9px;border-radius:20px;background:var(--chip-bg);color:var(--chip-text);border:1px solid var(--border)}
+.tr-row{display:flex;align-items:stretch;gap:8px;border-top:1px solid var(--border);padding-top:10px}
+.tr-text{flex:1;font-size:13px;color:var(--muted);cursor:pointer;padding:6px 8px;border-radius:var(--rs);border:1px dashed var(--border);min-height:34px;position:relative;display:flex;align-items:center;transition:background .15s}
+.tr-text.h{color:transparent;background:var(--bg);user-select:none}
+.tr-text.h::after{content:"нажмите — показать перевод";color:var(--hint);font-size:11px;position:absolute;left:8px}
+.spk{font-size:12px;padding:6px 12px;border-radius:var(--rs);border:1px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;white-space:nowrap;flex:0 0 auto;font-family:inherit}
+.spk.go{background:var(--success-bg);border-color:var(--seller);color:var(--seller)}
+
+/* cards */
+.card-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:6px}
+.prog-bar{width:100%;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .3s}
+.fcard{width:100%;min-height:210px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:0 1px 3px rgba(0,0,0,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.5rem;cursor:pointer;text-align:center;user-select:none}
+.fcard:active{transform:scale(.99)}
+.fcard-badge{font-size:11px;font-weight:500;padding:2px 10px;border-radius:20px;margin-bottom:12px}
+.fcard-badge.s{background:var(--seller-bg);color:var(--seller)}
+.fcard-badge.w{background:var(--student-bg);color:var(--student)}
+.fcard-ar{font-size:22px;direction:rtl;line-height:1.9;color:var(--text);margin-bottom:8px}
+.fcard-hint{font-size:12px;color:var(--hint)}
+.fcard-tr{font-size:15px;color:var(--muted);margin-top:12px;border-top:1px solid var(--border);padding-top:12px;width:100%;text-align:center}
+.fcard-chips{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:10px}
+.card-btns{display:flex;gap:10px;width:100%;align-items:center}
+.card-btns button{flex:1;font-size:14px;padding:11px;border-radius:var(--rs);border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-family:inherit}
+.card-btns button:active{background:var(--bg)}
+.card-ctr{font-size:13px;color:var(--muted);min-width:52px;text-align:center}
+
+/* build */
+.build-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.build-ar{font-size:18px;direction:rtl;text-align:right;line-height:1.9;color:var(--text);margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.bzone{min-height:46px;border:1.5px dashed var(--border);border-radius:var(--rs);padding:8px;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;background:var(--bg)}
+.bpool{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.bchip{font-size:13px;padding:6px 12px;border-radius:var(--rs);border:1px solid var(--border);background:var(--card);cursor:pointer;color:var(--text);font-family:inherit;transition:all .12s}
+.bchip:active{transform:scale(.97)}
+.bchip.iz{background:var(--chip-bg);color:var(--chip-text)}
+.bchip.hid{visibility:hidden}
+.bact{display:flex;gap:8px;margin-bottom:8px}
+.bact button{font-size:13px;padding:8px 14px;border-radius:var(--rs);border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-family:inherit}
+.bact .chk{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500}
+.bfb{font-size:13px;min-height:20px}
+.bfb.ok{color:var(--success)}.bfb.err{color:var(--danger)}
+
+/* quiz */
+.qhdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.qscore-t{font-size:14px;color:var(--muted)}
+.qcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.qnum{font-size:11px;color:var(--hint);margin-bottom:6px}
+.qar{font-size:20px;direction:rtl;text-align:right;line-height:1.9;color:var(--text);margin-bottom:8px}
+.qspk{margin-bottom:12px}
+.qopts{display:flex;flex-direction:column;gap:7px}
+.qopt{font-size:14px;padding:11px 14px;border:1px solid var(--border);border-radius:var(--rs);background:var(--card);color:var(--text);cursor:pointer;text-align:left;font-family:inherit;transition:background .12s}
+.qopt:active:not([disabled]){background:var(--bg)}
+.qopt.ok{background:var(--success-bg);border-color:var(--seller);color:var(--seller);font-weight:500}
+.qopt.err{background:var(--danger-bg);border-color:var(--danger);color:var(--danger)}
+.qres{text-align:center;padding:3rem 1rem;background:var(--card);border-radius:var(--r);border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.qres-n{font-size:48px;font-weight:300;color:var(--accent);line-height:1;margin-bottom:6px}
+.qres-l{font-size:14px;color:var(--muted);margin-bottom:24px}
+.qres button{font-size:15px;padding:12px 28px;border-radius:var(--rs);border:none;background:var(--accent);color:#fff;cursor:pointer;font-weight:500;font-family:inherit}
+.hint-sm{font-size:12px;color:var(--hint);text-align:center;margin-bottom:14px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-title">Арабский — В продуктовом магазине</div>
+  <div class="tabs">
+    <button class="tab on" onclick="showTab('dialog',this)">Диалог</button>
+    <button class="tab" onclick="showTab('quiz',this)">Тест</button>
+    <button class="tab" onclick="showTab('build',this)">Собери фразу</button>
+    <button class="tab" onclick="showTab('cards',this)">Карточки</button>
+  </div>
+</div>
+
+<div class="cnt">
+  <div class="sec on" id="sec-dialog"><div id="dialog-lines"></div></div>
+
+  <div class="sec" id="sec-quiz">
+    <div class="qhdr"><div class="qscore-t" id="qscore"></div></div>
+    <div id="quiz-wrap"></div>
+  </div>
+
+  <div class="sec" id="sec-build"><div id="build-wrap"></div></div>
+
+  <div class="sec" id="sec-cards">
+    <div class="card-wrap">
+      <div class="prog-bar"><div class="prog-fill" id="fc-prog" style="width:12%"></div></div>
+      <div class="fcard" onclick="flipCard()">
+        <div class="fcard-badge" id="fc-badge"></div>
+        <div class="fcard-ar" id="fc-ar"></div>
+        <div class="fcard-hint" id="fc-hint">нажмите, чтобы увидеть перевод</div>
+        <div class="fcard-tr" id="fc-tr" style="display:none"></div>
+        <div class="fcard-chips" id="fc-chips" style="display:none"></div>
+      </div>
+      <button class="spk" id="fc-spk" onclick="speakCard()" style="width:100%;padding:11px">▶ Прослушать фразу</button>
+      <div class="card-btns">
+        <button onclick="prevCard()">← Назад</button>
+        <span class="card-ctr" id="fc-ctr">1 / 8</span>
+        <button onclick="nextCard()">Вперёд →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const D=[
+  {
+    sp:"Продавец", cls:"s",
+    ar:"مَرْحَباً، أَيُّ خِدْمَةٍ؟",
+    words:["Привет","какая","услуга / чем могу помочь"],
+    tr:"Привет, чем могу помочь?"
+  },
+  {
+    sp:"Женщина", cls:"w",
+    ar:"أُرِيدُ سَمَكاً وَلَحْماً وَدَجَاجاً.",
+    words:["Я хочу","рыбу","и","мясо","и","курицу"],
+    tr:"Я хочу рыбу, мясо и курицу."
+  },
+  {
+    sp:"Продавец", cls:"s",
+    ar:"تَفَضَّلِي السَّمَكَ وَاللَّحْمَ وَالدَّجَاجَ. وَمَاذَا تُرِيدِينَ أَيْضاً؟",
+    words:["Возьмите","рыбу","и","мясо","и","курицу","и что","хотите вы","ещё"],
+    tr:"Возьмите рыбу, мясо и курицу. И что ещё вы хотите?"
+  },
+  {
+    sp:"Женщина", cls:"w",
+    ar:"أُرِيدُ خِيَاراً وَبَصَلاً وَطَمَاطِمَ.",
+    words:["Я хочу","огурец","и","лук","и","помидоры"],
+    tr:"Я хочу огурец, лук и помидоры."
+  },
+  {
+    sp:"Продавец", cls:"s",
+    ar:"تَفَضَّلِي الْخِيَارَ وَالْبَصَلَ وَالطَّمَاطِمَ. وَمَاذَا تُرِيدِينَ أَيْضاً؟",
+    words:["Возьмите","огурец","и","лук","и","помидоры","и что","хотите вы","ещё"],
+    tr:"Возьмите огурец, лук и помидоры. И что ещё вы хотите?"
+  },
+  {
+    sp:"Женщина", cls:"w",
+    ar:"أُرِيدُ سُكَّراً وَشَايَاً وَبُنّاً.",
+    words:["Я хочу","сахар","и","чай","и","кофе"],
+    tr:"Я хочу сахар, чай и кофе."
+  },
+  {
+    sp:"Продавец", cls:"s",
+    ar:"تَفَضَّلِي السُّكَّرَ وَالشَّايَ وَالْبُنَّ. هَلْ تُرِيدِينَ شَيْئاً آخَرَ؟",
+    words:["Возьмите","сахар","и","чай","и","кофе","разве","хотите вы","что-то","другое"],
+    tr:"Возьмите сахар, чай и кофе. Хотите что-то ещё?"
+  },
+  {
+    sp:"Женщина", cls:"w",
+    ar:"نَعَمْ، طَبَقَ بَيْضٍ، وَعُلْبَةَ مِلْحٍ.",
+    words:["Да","лоток","яиц","и","пачку","соли"],
+    tr:"Да, лоток яиц и пачку соли."
+  },
+  {
+    sp:"Продавец", cls:"s",
+    ar:"هَذَا طَبَقُ الْبَيْضِ، وَهَذِهِ عُلْبَةُ الْمِلْحِ. الْمَطْلُوبُ ثَمَانُونَ دِينَاراً.",
+    words:["Этот","лоток","яиц","и эта","пачка","соли","к оплате","восемьдесят","динаров"],
+    tr:"Вот лоток яиц и пачка соли. К оплате восемьдесят динаров."
+  },
+  {
+    sp:"Женщина", cls:"w",
+    ar:"تَفَضَّلْ، هَذِهِ ثَمَانُونَ دِينَاراً.",
+    words:["Возьмите","вот эти","восемьдесят","динаров"],
+    tr:"Возьмите, вот восемьдесят динаров."
+  }
+];
+
+function speak(text,btn){
+  if(!window.speechSynthesis){if(btn)btn.textContent='Нет звука';return;}
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='ar-SA';u.rate=0.82;
+  if(btn){const orig=btn.textContent;btn.classList.add('go');btn.textContent='Звучит...';
+    u.onend=u.onerror=()=>{btn.classList.remove('go');btn.textContent=orig;};}
+  window.speechSynthesis.speak(u);
+}
+
+function buildDialog(){
+  const c=document.getElementById('dialog-lines');
+  D.forEach((d,i)=>{
+    const div=document.createElement('div');div.className='line';
+    div.innerHTML=`
+<span class="badge ${d.cls}">${d.sp}</span>
+<div class="ar">${d.ar}</div>
+<div class="chips">${d.words.map(w=>`<span class="chip">${w}</span>`).join('')}</div>
+<div class="tr-row">
+  <div class="tr-text h" id="tr${i}" onclick="toggleTr(${i})" data-t="${d.tr.replace(/"/g,'&quot;')}"></div>
+  <button class="spk" onclick="speak(D[${i}].ar,this)">▶ слушать</button>
+</div>`;
+    c.appendChild(div);
+  });
+}
+
+function toggleTr(i){
+  const el=document.getElementById('tr'+i);
+  if(el.classList.contains('h')){el.classList.remove('h');el.textContent=el.dataset.t;}
+  else{el.classList.add('h');el.textContent='';}
+}
+
+let ci=0,flipped=false;
+function showCard(){
+  flipped=false;
+  const d=D[ci];
+  const b=document.getElementById('fc-badge');
+  b.textContent=d.sp;b.className='fcard-badge '+d.cls;
+  document.getElementById('fc-ar').textContent=d.ar;
+  document.getElementById('fc-hint').style.display='';
+  document.getElementById('fc-tr').style.display='none';
+  document.getElementById('fc-chips').style.display='none';
+  document.getElementById('fc-ctr').textContent=`${ci+1} / ${D.length}`;
+  document.getElementById('fc-prog').style.width=Math.round((ci+1)/D.length*100)+'%';
+}
+function flipCard(){
+  if(flipped)return;flipped=true;
+  const d=D[ci];
+  document.getElementById('fc-hint').style.display='none';
+  const tr=document.getElementById('fc-tr');tr.textContent=d.tr;tr.style.display='';
+  const wc=document.getElementById('fc-chips');
+  wc.innerHTML=d.words.map(w=>`<span class="chip">${w}</span>`).join('');wc.style.display='flex';
+}
+function speakCard(){speak(D[ci].ar,document.getElementById('fc-spk'));}
+function nextCard(){ci=(ci+1)%D.length;showCard();}
+function prevCard(){ci=(ci-1+D.length)%D.length;showCard();}
+
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+let qi=[],qans=0,qcor=0;
+function buildQuiz(){
+  qi=shuffle([...D]);qans=0;qcor=0;
+  document.getElementById('qscore').textContent='';
+  const c=document.getElementById('quiz-wrap');c.innerHTML='';
+  qi.forEach((d,idx)=>{
+    const wrongs=D.filter(x=>x.tr!==d.tr);
+    const opts=shuffle([d.tr,...shuffle(wrongs).slice(0,3).map(x=>x.tr)]);
+    const div=document.createElement('div');div.className='qcard';
+    const safecor=d.tr.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    div.innerHTML=`
+<div class="qnum">Вопрос ${idx+1} из ${D.length}</div>
+<div class="qar">${d.ar}</div>
+<button class="spk qspk" onclick="speak(D[${D.indexOf(d)}].ar,this)">▶ прослушать</button>
+<div class="qopts">${opts.map(o=>`<button class="qopt" onclick="qAns(this,'${o.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}','${safecor}')">${o}</button>`).join('')}</div>`;
+    c.appendChild(div);
+  });
+}
+function qAns(btn,chosen,correct){
+  const q=btn.closest('.qcard');
+  q.querySelectorAll('.qopt').forEach(b=>{b.disabled=true;if(b.textContent===correct)b.classList.add('ok');});
+  if(chosen===correct){btn.classList.add('ok');qcor++;}else btn.classList.add('err');
+  qans++;
+  document.getElementById('qscore').textContent=`Правильно: ${qcor} из ${qans}`;
+  if(qans===qi.length){
+    setTimeout(()=>{
+      const pct=Math.round(qcor/qi.length*100);
+      document.getElementById('quiz-wrap').innerHTML=`<div class="qres"><div class="qres-n">${qcor}/${qi.length}</div><div class="qres-l">${pct}% правильных ответов</div><button onclick="buildQuiz()">Пройти снова</button></div>`;
+      document.getElementById('qscore').textContent='';
+    },600);
+  }
+}
+
+function buildBuild(){
+  const c=document.getElementById('build-wrap');
+  c.innerHTML='<p class="hint-sm">Нажмите слово — поставить. Нажмите в зоне — убрать.</p>';
+  D.forEach((d,di)=>{
+    const pool=shuffle([...d.words]);
+    const div=document.createElement('div');div.className='build-card';
+    div.innerHTML=`
+<span class="badge ${d.cls}" style="margin-bottom:10px;display:inline-block">${d.sp}</span>
+<div class="build-ar">${d.ar}</div>
+<div class="bzone" id="bz${di}" data-cor="${d.words.join('||')}"></div>
+<div class="bpool" id="bp${di}">${pool.map((w,wi)=>`<button class="bchip" id="bw${di}_${wi}" onclick="placeW(${di},${wi},'${w.replace(/'/g,"\\'")}',this)">${w}</button>`).join('')}</div>
+<div class="bact"><button class="chk" onclick="chkBuild(${di})">Проверить</button><button onclick="rstBuild(${di})">Сбросить</button></div>
+<div class="bfb" id="bf${di}"></div>`;
+    c.appendChild(div);
+  });
+}
+function placeW(di,wi,word,btn){
+  const z=document.getElementById('bz'+di);
+  const s=document.createElement('span');
+  s.className='chip bchip iz';s.textContent=word;s.dataset.wi=wi;
+  s.onclick=()=>{z.removeChild(s);document.getElementById('bw'+di+'_'+wi).classList.remove('hid');};
+  z.appendChild(s);btn.classList.add('hid');
+}
+function chkBuild(di){
+  const z=document.getElementById('bz'+di);
+  const placed=[...z.querySelectorAll('.bchip')].map(c=>c.textContent);
+  const cor=z.dataset.cor.split('||');
+  const fb=document.getElementById('bf'+di);
+  if(JSON.stringify(placed)===JSON.stringify(cor)){fb.className='bfb ok';fb.textContent='✓ Верно!';}
+  else{fb.className='bfb err';fb.textContent='Не совсем — попробуйте ещё раз.';}
+}
+function rstBuild(di){
+  document.getElementById('bz'+di).innerHTML='';
+  document.getElementById('bp'+di).querySelectorAll('.bchip').forEach(b=>b.classList.remove('hid'));
+  document.getElementById('bf'+di).textContent='';
+}
+
+function showTab(name,btn){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('sec-'+name).classList.add('on');
+  btn.classList.add('on');
+  window.scrollTo(0,0);
+  if(name==='cards')showCard();
+  if(name==='quiz')buildQuiz();
+  if(name==='build')buildBuild();
+}
+
+buildDialog();
+</script>
+</body>
+</html>
